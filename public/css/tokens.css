@@ -1,0 +1,30 @@
+/* Design system: mocha, âmbar queimado e dourado champanhe, em vidro */
+:root {
+  --mocha-900: #1f1511;
+  --mocha-800: #2e1f18;
+  --mocha-500: #7a5646;
+  --ambar-600: #a4521a;
+  --ambar-500: #c26a22;
+  --ambar-300: #e8a15c;
+  --champanhe-100: #f8efdd;
+  --champanhe-300: #ead3a7;
+  --champanhe-500: #cfae74;
+
+  --texto: var(--champanhe-100);
+  --texto-suave: #cbb9a2;
+  --perigo: #ff9c8a;
+  --sucesso: #b9d99a;
+
+  --vidro: rgba(255, 238, 214, 0.065);
+  --vidro-forte: rgba(46, 31, 24, 0.88);
+  --vidro-borda: rgba(234, 211, 167, 0.18);
+  --desfoque: blur(18px) saturate(140%);
+  --sombra: 0 18px 50px rgba(0, 0, 0, 0.38);
+
+  --raio-s: 10px;
+  --raio-m: 18px;
+  --raio-l: 28px;
+
+  --fonte-titulo: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --fonte-texto: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+}

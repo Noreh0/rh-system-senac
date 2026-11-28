@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel — RH System</title>
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/painel.css">
+</head>
+<body>
+  <div class="painel" id="painel" hidden>
+    <aside class="lateral vidro">
+      <a class="marca" href="/">RH System</a>
+      <nav class="menu" aria-label="Seções">
+        <button type="button" data-secao="visao">Visão geral</button>
+        <button type="button" data-secao="colaboradores">Colaboradores</button>
+        <button type="button" data-secao="usuarios" hidden>Equipe de RH</button>
+      </nav>
+      <div class="quem">
+        <strong id="quem-nome"></strong>
+        <span class="suave" id="quem-perfil"></span>
+        <button type="button" class="botao secundario pequeno" id="sair">Sair</button>
+      </div>
+    </aside>
+
+    <main class="conteudo">
+      <div class="cabecalho">
+        <h1 id="titulo"></h1>
+        <button type="button" class="botao" id="novo" hidden></button>
+      </div>
+      <p class="mensagem" id="aviso" role="alert"></p>
+
+      <section id="sec-visao" hidden>
+        <div class="indicadores" id="indicadores"></div>
+        <h2 class="subtitulo">Quadro por setor</h2>
+        <div class="barras vidro" id="setores"></div>
+      </section>
+
+      <section id="sec-lista" hidden>
+        <div class="filtros" id="filtros">
+          <input type="search" id="busca" placeholder="Buscar por nome, matrícula, setor ou cargo" aria-label="Buscar">
+          <select id="filtro-status" aria-label="Situação">
+            <option value="">Todas as situações</option>
+            <option value="ativo">Ativos</option>
+            <option value="ferias">Em férias</option>
+            <option value="afastado">Afastados</option>
+            <option value="desligado">Desligados</option>
+          </select>
+        </div>
+        <div class="tabela-caixa vidro">
+          <table><thead id="tab-cabeca"></thead><tbody id="tab-corpo"></tbody></table>
+        </div>
+        <div class="paginacao" id="paginacao">
+          <button type="button" class="botao secundario pequeno" id="anterior">Anterior</button>
+          <span id="pagina-info"></span>
+          <button type="button" class="botao secundario pequeno" id="proxima">Próxima</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="vidro" id="dialogo">
+    <form id="form-registro" method="post" novalidate>
+      <h2 id="dialogo-titulo"></h2>
+      <div class="campos" id="campos"></div>
+      <p class="mensagem" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button type="button" class="botao secundario" id="cancelar">Cancelar</button>
+        <button type="submit" class="botao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/gsap/gsap.min.js"></script>
+  <script type="module" src="/js/painel.js"></script>
+</body>
+</html>
