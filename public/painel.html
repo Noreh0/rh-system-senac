@@ -10,11 +10,17 @@
 </head>
 <body>
   <div class="painel" id="painel" hidden>
-    <aside class="lateral vidro">
+    <aside class="lateral superficie">
       <a class="marca" href="/">RH System</a>
       <nav class="menu" aria-label="Seções">
         <button type="button" data-secao="visao">Visão geral</button>
+        <button type="button" data-secao="indicadores">Indicadores</button>
         <button type="button" data-secao="colaboradores">Colaboradores</button>
+        <button type="button" data-secao="ferias">Férias</button>
+        <button type="button" data-secao="pagamentos">Pagamentos</button>
+        <button type="button" data-secao="epi">EPI</button>
+        <button type="button" data-secao="documentos">Documentos</button>
+        <button type="button" data-secao="assistente">Assistente</button>
         <button type="button" data-secao="usuarios" hidden>Equipe de RH</button>
       </nav>
       <div class="quem">
@@ -33,8 +39,132 @@
 
       <section id="sec-visao" hidden>
         <div class="indicadores" id="indicadores"></div>
+        <h2 class="subtitulo">Pagamentos próximos</h2>
+        <div class="avisos superficie" id="pagamentos-resumo"></div>
+        <h2 class="subtitulo">Avisos de EPI</h2>
+        <div class="avisos superficie" id="epi-resumo"></div>
+        <h2 class="subtitulo">Avisos de férias</h2>
+        <div class="avisos superficie" id="avisos-resumo"></div>
         <h2 class="subtitulo">Quadro por setor</h2>
-        <div class="barras vidro" id="setores"></div>
+        <div class="barras superficie" id="setores"></div>
+      </section>
+
+      <section id="sec-ferias" hidden>
+        <div class="avisos superficie" id="avisos-ferias"></div>
+        <p class="suave nota">Vale para CLT e aprendiz. O cálculo considera 30 dias por período e ainda não desconta faltas nem afastamentos.</p>
+      </section>
+
+      <section id="sec-pagamentos" hidden>
+        <div class="avisos superficie" id="lista-pagamentos"></div>
+        <p class="suave nota">Feriados não são considerados. O sistema não paga nada: ele só lembra.</p>
+      </section>
+
+      <section id="sec-epi" hidden>
+        <div class="avisos superficie" id="avisos-epi"></div>
+        <h2 class="subtitulo">Certificados (CA)</h2>
+        <div class="avisos superficie" id="lista-cas"></div>
+        <p class="suave nota">Para registrar uma entrega, abra Colaboradores e clique em EPI. A validade do CA é informada manualmente.</p>
+      </section>
+
+      <section id="sec-documentos" hidden>
+        <div class="envio superficie">
+          <fieldset class="modos" id="modos">
+            <legend>O que você vai enviar?</legend>
+            <label><input type="radio" name="modo" value="colaborador" checked><span>Documentos de colaboradores</span></label>
+            <label><input type="radio" name="modo" value="novo"><span>Novo funcionário</span></label>
+            <label><input type="radio" name="modo" value="empresa"><span>Documentos da empresa</span></label>
+            <label><input type="radio" name="modo" value="boleto"><span>Boletos a pagar</span></label>
+            <label><input type="radio" name="modo" value="boleto_passado"><span>Boletos passados</span></label>
+          </fieldset>
+          <p class="suave nota" id="modo-ajuda"></p>
+          <div class="campos">
+            <label id="campo-colaborador">Colaborador (opcional)
+              <select id="envio-colaborador"></select>
+            </label>
+            <label id="campo-titulo" hidden>Nome do pagamento (opcional)
+              <input id="envio-titulo" maxlength="100" placeholder="Ex.: Conta de energia">
+            </label>
+            <label class="marcar" id="campo-recorrente" hidden>
+              <input type="checkbox" id="envio-recorrente" checked><span>Repete todo mês</span>
+            </label>
+          </div>
+          <label>Arquivos (PDF, JPG ou PNG, até 10 MB cada)
+            <input type="file" id="envio" accept=".pdf,.jpg,.jpeg,.png" multiple>
+          </label>
+          <form id="form-novo-funcionario" method="post" novalidate hidden>
+            <h3>Dados do novo funcionário</h3>
+            <p class="suave nota" id="novo-ajuda"></p>
+            <div class="campos">
+              <label>Matrícula <input name="matricula" maxlength="30"></label>
+              <label>Nome <input name="nome" maxlength="120"></label>
+              <label>E-mail (opcional) <input name="email" type="email" maxlength="160"></label>
+              <label>Cargo <input name="cargo" maxlength="100"></label>
+              <label>Setor <input name="setor" maxlength="100"></label>
+              <label>Vínculo
+                <select name="vinculo">
+                  <option value="clt">CLT</option><option value="terceirizado">Terceirizado</option>
+                  <option value="estagio">Estágio</option><option value="pj">PJ</option><option value="aprendiz">Aprendiz</option>
+                </select>
+              </label>
+              <label>Data de admissão <input name="data_admissao" type="date"></label>
+            </div>
+            <p class="mensagem" role="alert"></p>
+            <div class="rodape-dialogo"><button type="submit" class="botao">Cadastrar e arquivar</button></div>
+          </form>
+          <p class="suave nota" id="ia-estado"></p>
+          <ul id="envio-resultado" role="status"></ul>
+          <div>
+            <button type="button" class="botao secundario pequeno" id="reorganizar">Reorganizar pastas</button>
+            <span class="suave nota" id="reorganizar-resultado" role="status"></span>
+          </div>
+        </div>
+        <div class="filtros subtitulo">
+          <select id="filtro-area" aria-label="Área">
+            <option value="">Todas as áreas</option>
+            <option value="correcao">Para corrigir</option>
+            <option value="profissional">Profissional</option>
+            <option value="pessoal">Pessoal</option>
+            <option value="dependentes">Dependentes</option>
+            <option value="empresa">Empresa</option>
+          </select>
+        </div>
+        <div class="avisos superficie" id="lista-documentos"></div>
+        <p class="suave nota">Mostra os 200 documentos mais recentes. Fotos e PDFs escaneados não têm texto para ler: escolha o colaborador antes de enviar ou corrija depois.</p>
+      </section>
+
+      <section id="sec-indicadores" hidden>
+        <div class="filtros filtros-indicadores">
+          <label>De <input type="month" id="ind-de"></label>
+          <label>Até <input type="month" id="ind-ate"></label>
+          <label>Setor <select id="ind-setor"><option value="">Todos os setores</option></select></label>
+          <button type="button" class="botao secundario" id="ind-csv">Exportar CSV</button>
+          <button type="button" class="botao secundario" id="ind-imprimir">Imprimir ou salvar PDF</button>
+        </div>
+        <p class="suave nota" id="ind-periodo"></p>
+        <div class="indicadores" id="kpis"></div>
+        <h2 class="subtitulo">Por setor</h2>
+        <div class="graficos" id="graficos-setor"></div>
+        <h2 class="subtitulo">Mês a mês</h2>
+        <div class="graficos" id="graficos-mes"></div>
+        <div id="tabelas-indicadores"></div>
+        <p class="suave nota">Ausências em dias corridos. O setor considerado é o atual de cada colaborador. Para lançar faltas e horas extras, abra Colaboradores e clique em Ocorrências.</p>
+        <div id="dica" role="tooltip" hidden></div>
+      </section>
+
+      <section id="sec-assistente" hidden>
+        <div class="assistente superficie">
+          <p class="suave nota" id="assistente-estado"></p>
+          <div class="sugestoes" id="exemplos">
+            <button type="button" class="botao secundario pequeno">Quem está de férias?</button>
+            <button type="button" class="botao secundario pequeno">Quantos terceirizados?</button>
+            <button type="button" class="botao secundario pequeno">Tem boleto para vencer?</button>
+          </div>
+          <div id="conversa" role="log" aria-live="polite"></div>
+          <form id="form-assistente" method="post">
+            <input name="pergunta" maxlength="300" autocomplete="off" placeholder="Ex.: qual a matrícula do Bruno?" aria-label="Sua pergunta">
+            <button type="submit" class="botao">Perguntar</button>
+          </form>
+        </div>
       </section>
 
       <section id="sec-lista" hidden>
@@ -48,7 +178,7 @@
             <option value="desligado">Desligados</option>
           </select>
         </div>
-        <div class="tabela-caixa vidro">
+        <div class="tabela-caixa superficie">
           <table><thead id="tab-cabeca"></thead><tbody id="tab-corpo"></tbody></table>
         </div>
         <div class="paginacao" id="paginacao">
@@ -60,7 +190,7 @@
     </main>
   </div>
 
-  <dialog class="vidro" id="dialogo">
+  <dialog class="superficie" id="dialogo">
     <form id="form-registro" method="post" novalidate>
       <h2 id="dialogo-titulo"></h2>
       <div class="campos" id="campos"></div>
@@ -68,6 +198,102 @@
       <div class="rodape-dialogo">
         <button type="button" class="botao secundario" id="cancelar">Cancelar</button>
         <button type="submit" class="botao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="superficie" id="dialogo-ferias">
+    <h2 id="ferias-titulo"></h2>
+    <div class="periodos" id="ferias-periodos"></div>
+    <form id="form-ferias" method="post" novalidate>
+      <fieldset>
+        <legend>Lançar férias</legend>
+        <div class="campos">
+          <label>Período <select name="periodo"></select></label>
+          <label>Início <input name="data_inicio" type="date"></label>
+          <label>Dias de descanso <input name="dias" type="number" min="5" max="30" value="30"></label>
+          <label>Abono (dias vendidos) <input name="abono_dias" type="number" min="0" max="10" value="0"></label>
+        </div>
+        <div class="rodape-dialogo"><button type="submit" class="botao">Lançar</button></div>
+      </fieldset>
+      <p class="mensagem" role="alert"></p>
+    </form>
+    <div class="rodape-dialogo"><button type="button" class="botao secundario" id="fechar-ferias">Fechar</button></div>
+  </dialog>
+
+  <dialog class="superficie" id="dialogo-pagamento">
+    <form id="form-pagamento" method="post" novalidate>
+      <h2 id="pagamento-titulo"></h2>
+      <label class="anexo">Ler de um boleto em PDF (opcional) <input type="file" id="boleto-pdf" accept="application/pdf"></label>
+      <div class="campos">
+        <label>Título <input name="titulo" maxlength="140" placeholder="Ex.: Salários da produção"></label>
+        <label>Tipo <select name="categoria"><option value="boleto">Boleto</option><option value="salario">Salário</option><option value="outro">Outro</option></select></label>
+        <label>Vencimento <input name="vencimento" type="date"></label>
+        <label>Repetição <select name="recorrente"><option value="false">Só uma vez</option><option value="true">Todo mês</option></select></label>
+        <label>Valor (opcional) <input name="valor" inputmode="decimal" placeholder="1500,00"></label>
+        <label>Linha digitável (opcional) <input name="linha_digitavel" inputmode="numeric" maxlength="60"></label>
+      </div>
+      <p class="mensagem" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button type="button" class="botao secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="botao">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="superficie" id="dialogo-epi">
+    <h2 id="epi-titulo"></h2>
+    <div class="periodos" id="epi-entregas"></div>
+    <form id="form-epi" method="post" novalidate>
+      <fieldset>
+        <legend>Registrar entrega</legend>
+        <div class="campos">
+          <label>Número do CA <input name="ca_numero" inputmode="numeric" maxlength="10" list="cas-conhecidos"></label>
+          <label>Equipamento <input name="equipamento" maxlength="120"></label>
+          <label>Validade do CA <input name="validade" type="date"></label>
+          <label>Data da entrega <input name="data_entrega" type="date"></label>
+          <label>Trocar até (opcional) <input name="trocar_ate" type="date"></label>
+        </div>
+        <datalist id="cas-conhecidos"></datalist>
+        <div class="rodape-dialogo"><button type="submit" class="botao">Registrar</button></div>
+      </fieldset>
+      <p class="mensagem" role="alert"></p>
+    </form>
+    <div class="rodape-dialogo"><button type="button" class="botao secundario" data-fechar>Fechar</button></div>
+  </dialog>
+
+  <dialog class="superficie" id="dialogo-documento">
+    <form id="form-documento" method="post" novalidate>
+      <h2 id="documento-titulo"></h2>
+      <div class="campos">
+        <label>Tipo <select name="tipo"></select></label>
+        <label>Colaborador <select name="colaborador_id"></select></label>
+        <label>Área <select name="area"></select></label>
+        <label>Data do documento <input name="data_documento" type="date"></label>
+        <label>CID (ASO e atestado) <input name="cid" maxlength="5" placeholder="M54.5"></label>
+      </div>
+      <p class="mensagem" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button type="button" class="botao secundario" data-fechar>Cancelar</button>
+        <button type="submit" class="botao">Renomear e mover</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="superficie" id="dialogo-ocorrencia">
+    <h2 id="ocorrencia-titulo"></h2>
+    <div class="periodos" id="lista-ocorrencias"></div>
+    <form id="form-ocorrencia" method="post" novalidate>
+      <div class="campos">
+        <label>Tipo <select name="tipo"><option value="falta">Falta</option><option value="atestado">Atestado</option><option value="afastamento">Afastamento</option><option value="hora_extra">Hora extra</option></select></label>
+        <label>Data (primeiro dia) <input name="data" type="date"></label>
+        <label><span id="rotulo-quantidade">Quantidade</span> <input name="quantidade" inputmode="decimal" maxlength="7"></label>
+        <label>Observação (sem diagnóstico) <input name="observacao" maxlength="200"></label>
+      </div>
+      <p class="mensagem" role="alert"></p>
+      <div class="rodape-dialogo">
+        <button type="button" class="botao secundario" data-fechar>Fechar</button>
+        <button type="submit" class="botao">Registrar</button>
       </div>
     </form>
   </dialog>

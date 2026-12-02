@@ -1,20 +1,19 @@
 import { api } from './api.js';
+import { el, dataBr, selo } from './dom.js';
+import { abrirFerias, iniciarFerias, listaDeAvisos } from './ferias.js';
+import { abrirPagamento, iniciarPagamentos, listaDePagamentos } from './pagamentos.js';
+import { abrirEpi, iniciarEpi, listaDeAvisosEpi, listaDeCas } from './epi.js';
+import { carregarDocumentos, iniciarDocumentos } from './documentos.js';
+import { carregarIndicadores, iniciarIndicadores } from './indicadores.js';
+import { abrirOcorrencias, iniciarOcorrencias } from './ocorrencias.js';
+import { carregarAssistente, iniciarAssistente } from './assistente.js';
 
 const $ = (seletor) => document.querySelector(seletor);
 const animar = window.gsap && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Cria elementos usando só texto: dados do banco nunca viram HTML.
-function el(tag, props = {}, ...filhos) {
-  const no = Object.assign(document.createElement(tag), props);
-  no.append(...filhos);
-  return no;
-}
-
 const VINCULOS = { clt: 'CLT', terceirizado: 'Terceirizado', estagio: 'Estágio', pj: 'PJ', aprendiz: 'Aprendiz' };
 const STATUS = { ativo: 'Ativo', ferias: 'Férias', afastado: 'Afastado', desligado: 'Desligado' };
 const PERFIS = { rh: 'RH', admin: 'Administrador' };
-const dataBr = (iso) => (iso ? iso.split('-').reverse().join('/') : '—');
-const selo = (classe, texto) => el('span', { className: `estado ${classe}`, textContent: texto });
 
 const RECURSOS = {
   colaboradores: {
@@ -39,6 +38,7 @@ const RECURSOS = {
       { nome: 'data_admissao', rotulo: 'Data de admissão', type: 'date' },
       { nome: 'status', rotulo: 'Situação', opcoes: STATUS },
       { nome: 'data_desligamento', rotulo: 'Data do desligamento', type: 'date' },
+      { nome: 'motivo_desligamento', rotulo: 'Motivo do desligamento', opcoes: { '': 'Não informado', demissao: 'Demissão', pedido: 'Pedido de demissão', outro: 'Outro' } },
     ],
   },
   usuarios: {
@@ -60,6 +60,18 @@ const RECURSOS = {
   },
 };
 
+// Seções que não são tabelas de cadastro
+const TITULOS = { visao: 'Visão geral', ferias: 'Férias', pagamentos: 'Pagamentos', epi: 'EPI', documentos: 'Documentos', indicadores: 'Indicadores', assistente: 'Assistente' };
+
+// Mostra os primeiros avisos e diz quantos ficaram de fora
+function resumir(alvo, itens, desenhar, onde) {
+  const resto = itens.length - 5;
+  $(alvo).replaceChildren(
+    ...desenhar(itens.slice(0, 5)),
+    ...(resto > 0 ? [el('p', { className: 'suave', textContent: `Mais ${resto} na seção ${onde}.` })] : []),
+  );
+}
+
 let eu;
 let secao = 'visao';
 let pagina = 1;
@@ -71,8 +83,45 @@ async function carregar() {
   $('#aviso').textContent = '';
   try {
     if (secao === 'visao') {
-      const resumo = await api('/colaboradores/resumo');
-      if (atual === pedido) desenharResumo(resumo);
+      const [resumo, ferias, pagamentos, epis] = await Promise.all(
+        ['/colaboradores/resumo', '/ferias', '/compromissos', '/epis/avisos'].map((rota) => api(rota)),
+      );
+      if (atual !== pedido) return;
+      desenharResumo(resumo);
+      // Na visão geral entram só os atrasados e os dos próximos 7 dias
+      const urgentes = pagamentos.filter((p) => ['atrasado', 'hoje', 'semana'].includes(p.situacao));
+      resumir('#pagamentos-resumo', urgentes, listaDePagamentos, 'Pagamentos');
+      resumir('#epi-resumo', epis, listaDeAvisosEpi, 'EPI');
+      resumir('#avisos-resumo', ferias, listaDeAvisos, 'Férias');
+      return;
+    }
+    if (secao === 'assistente') {
+      await carregarAssistente();
+      return;
+    }
+    if (secao === 'indicadores') {
+      await carregarIndicadores();
+      return;
+    }
+    if (secao === 'documentos') {
+      await carregarDocumentos();
+      return;
+    }
+    if (secao === 'pagamentos') {
+      const pagamentos = await api('/compromissos');
+      if (atual === pedido) $('#lista-pagamentos').replaceChildren(...listaDePagamentos(pagamentos));
+      return;
+    }
+    if (secao === 'epi') {
+      const [avisos, cas] = await Promise.all([api('/epis/avisos'), api('/epis/cas')]);
+      if (atual !== pedido) return;
+      $('#avisos-epi').replaceChildren(...listaDeAvisosEpi(avisos));
+      $('#lista-cas').replaceChildren(...listaDeCas(cas));
+      return;
+    }
+    if (secao === 'ferias') {
+      const avisos = await api('/ferias');
+      if (atual === pedido) $('#avisos-ferias').replaceChildren(...listaDeAvisos(avisos));
       return;
     }
     if (secao === 'usuarios') {
@@ -102,7 +151,7 @@ function desenharResumo({ porStatus, porSetor }) {
   const rotulos = { ativo: 'Ativos', ferias: 'Em férias', afastado: 'Afastados', desligado: 'Desligados' };
   $('#indicadores').replaceChildren(
     ...Object.entries(rotulos).map(([chave, rotulo]) =>
-      el('div', { className: 'indicador vidro' },
+      el('div', { className: 'indicador superficie' },
         el('strong', { textContent: totais[chave] ?? 0 }),
         el('span', { textContent: rotulo }))),
   );
@@ -130,6 +179,15 @@ function desenharTabela(itens) {
   const linhas = itens.map((item) => {
     const botoes = el('div', {},
       el('button', { type: 'button', className: 'botao secundario pequeno', textContent: 'Editar', onclick: () => abrirDialogo(item) }));
+    if (secao === 'colaboradores' && ['clt', 'aprendiz'].includes(item.vinculo) && item.status !== 'desligado') {
+      botoes.prepend(el('button', { type: 'button', className: 'botao secundario pequeno', textContent: 'Férias', onclick: () => abrirFerias(item.id) }));
+    }
+    if (secao === 'colaboradores' && item.status !== 'desligado') {
+      botoes.prepend(el('button', { type: 'button', className: 'botao secundario pequeno', textContent: 'EPI', onclick: () => abrirEpi(item.id) }));
+    }
+    if (secao === 'colaboradores') {
+      botoes.prepend(el('button', { type: 'button', className: 'botao secundario pequeno', textContent: 'Ocorrências', onclick: () => abrirOcorrencias(item.id) }));
+    }
     if (!(secao === 'usuarios' && item.id === eu.id)) {
       botoes.append(el('button', { type: 'button', className: 'botao perigo pequeno', textContent: 'Excluir', onclick: () => excluir(item) }));
     }
@@ -146,18 +204,24 @@ function desenharTabela(itens) {
 function abrirSecao(nova) {
   secao = nova;
   pagina = 1;
-  const lista = nova !== 'visao';
+  const lista = nova in RECURSOS;
   document.querySelectorAll('.menu button').forEach((b) => {
     if (b.dataset.secao === nova) b.setAttribute('aria-current', 'page');
     else b.removeAttribute('aria-current');
   });
-  $('#titulo').textContent = lista ? RECURSOS[nova].titulo : 'Visão geral';
-  $('#sec-visao').hidden = lista;
+  $('#titulo').textContent = RECURSOS[nova]?.titulo ?? TITULOS[nova];
+  $('#sec-visao').hidden = nova !== 'visao';
+  $('#sec-ferias').hidden = nova !== 'ferias';
+  $('#sec-pagamentos').hidden = nova !== 'pagamentos';
+  $('#sec-epi').hidden = nova !== 'epi';
+  $('#sec-documentos').hidden = nova !== 'documentos';
+  $('#sec-indicadores').hidden = nova !== 'indicadores';
+  $('#sec-assistente').hidden = nova !== 'assistente';
   $('#sec-lista').hidden = !lista;
   $('#filtros').hidden = nova !== 'colaboradores';
   $('#paginacao').hidden = nova !== 'colaboradores';
-  $('#novo').hidden = !lista;
-  if (lista) $('#novo').textContent = `Novo ${RECURSOS[nova].singular}`;
+  $('#novo').hidden = !lista && nova !== 'pagamentos';
+  $('#novo').textContent = lista ? `Novo ${RECURSOS[nova].singular}` : 'Novo pagamento';
   $('#tab-cabeca').replaceChildren();
   $('#tab-corpo').replaceChildren();
   if (animar) gsap.fromTo('main.conteudo', { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, overwrite: true, clearProps: 'opacity,transform' });
@@ -183,8 +247,8 @@ function abrirDialogo(item = null) {
 
   const status = $('#campos [name="status"]');
   if (status) {
-    const campo = $('#campos [name="data_desligamento"]').closest('label');
-    const alternar = () => { campo.hidden = status.value !== 'desligado'; };
+    const campos = ['data_desligamento', 'motivo_desligamento'].map((n) => $(`#campos [name="${n}"]`).closest('label'));
+    const alternar = () => campos.forEach((campo) => { campo.hidden = status.value !== 'desligado'; });
     status.onchange = alternar;
     alternar();
   }
@@ -222,7 +286,8 @@ async function salvar(evento) {
 }
 
 async function excluir(item) {
-  if (!confirm(`Excluir "${item.nome}" definitivamente? Essa ação não pode ser desfeita.`)) return;
+  const junto = secao === 'colaboradores' ? ' Férias, EPI e ocorrências vão junto, e saem dos indicadores. Para quem saiu da empresa, prefira a situação Desligado.' : '';
+  if (!confirm(`Excluir "${item.nome}" definitivamente?${junto} Essa ação não pode ser desfeita.`)) return;
   try {
     await api(`/${secao}/${item.id}`, { metodo: 'DELETE' });
     carregar();
@@ -239,7 +304,7 @@ $('#busca').addEventListener('input', () => {
 $('#filtro-status').addEventListener('change', () => { pagina = 1; carregar(); });
 $('#anterior').addEventListener('click', () => { pagina -= 1; carregar(); });
 $('#proxima').addEventListener('click', () => { pagina += 1; carregar(); });
-$('#novo').addEventListener('click', () => abrirDialogo());
+$('#novo').addEventListener('click', () => (secao === 'pagamentos' ? abrirPagamento() : abrirDialogo()));
 $('#cancelar').addEventListener('click', () => $('#dialogo').close());
 $('#form-registro').addEventListener('submit', salvar);
 document.querySelectorAll('.menu button').forEach((b) => b.addEventListener('click', () => abrirSecao(b.dataset.secao)));
@@ -252,6 +317,13 @@ $('#sair').addEventListener('click', async () => {
   }
 });
 
+iniciarFerias(carregar);
+iniciarPagamentos(carregar);
+iniciarEpi(carregar);
+iniciarDocumentos(carregar);
+iniciarIndicadores(carregar);
+iniciarOcorrencias(carregar);
+iniciarAssistente();
 eu = await api('/auth/eu');
 $('#quem-nome').textContent = eu.nome;
 $('#quem-perfil').textContent = PERFIS[eu.perfil];

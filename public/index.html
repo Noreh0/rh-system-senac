@@ -9,91 +9,99 @@
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/landing.css">
 </head>
-<body>
-  <header class="topo container">
-    <nav class="vidro" aria-label="Principal">
-      <a class="marca" href="/">RH System</a>
+<body class="margem">
+  <header>
+    <nav class="topo" aria-label="Principal">
       <ul>
         <li><a href="#recursos">Recursos</a></li>
         <li><a href="#comecar">Como funciona</a></li>
       </ul>
-      <a class="botao pequeno" href="/login">Entrar</a>
+      <a class="marca" href="/">RH System</a>
+      <a class="botao seta" href="/login">Entrar</a>
     </nav>
   </header>
 
-  <main class="container">
+  <main>
     <section class="heroi">
-      <div>
-        <span class="selo anima">Gratuito · feito para o RH</span>
-        <h1 class="anima">O trabalho do RH, <em>tudo em um só lugar</em>.</h1>
-        <p class="anima">Pessoas, documentos, prazos e indicadores organizados em uma única plataforma, para sobrar mais tempo para o que é humano.</p>
-        <div class="acoes anima">
-          <a class="botao" href="/login">Acessar o painel</a>
-          <a class="botao secundario" href="#recursos">Ver recursos</a>
-        </div>
+      <h1>
+        <span class="linha-titulo"><span>O RH inteiro</span></span>
+        <span class="linha-titulo"><span>em um só lugar</span></span>
+      </h1>
+      <p class="anima">Pessoas, documentos, prazos e indicadores em uma plataforma gratuita, para sobrar mais tempo para o que é humano.</p>
+      <div class="acoes anima">
+        <a class="botao seta" href="/login">Acessar o painel</a>
+        <a class="botao secundario" href="#recursos">Ver recursos</a>
       </div>
-      <aside class="mostra vidro anima" aria-label="Exemplo ilustrativo de lembretes">
-        <header><span>Lembretes da semana</span><span>em breve · exemplo</span></header>
-        <div class="lembrete urgente"><i></i><div><strong>Pagamento de salários</strong><span>Vence hoje · urgente</span></div></div>
-        <div class="lembrete"><i></i><div><strong>Boleto do plano de saúde</strong><span>Vence em 3 dias</span></div></div>
-        <div class="lembrete"><i></i><div><strong>EPI: protetor auricular</strong><span>CA vence em 12 dias</span></div></div>
-        <div class="lembrete"><i></i><div><strong>Férias a programar</strong><span>2 colaboradores neste mês</span></div></div>
-      </aside>
     </section>
+
+    <aside class="mostra bloco-cor anima" aria-label="Exemplo ilustrativo de lembretes">
+      <header>
+        <h2>Nada vence sem aviso</h2>
+        <span>Exemplo ilustrativo de lembretes</span>
+      </header>
+      <div class="lembretes">
+        <div class="lembrete urgente"><strong>Pagamento de salários</strong><span>Vence hoje</span></div>
+        <div class="lembrete"><strong>Boleto do plano de saúde</strong><span>Vence em 3 dias</span></div>
+        <div class="lembrete"><strong>EPI: protetor auricular</strong><span>CA vence em 12 dias</span></div>
+        <div class="lembrete"><strong>Férias a programar</strong><span>2 pessoas neste mês</span></div>
+      </div>
+    </aside>
 
     <section class="bloco" id="recursos">
-      <h2>O que a plataforma reúne</h2>
-      <p>Começamos pela base de pessoas. Os demais módulos chegam por etapas.</p>
-      <div class="grade">
-        <article class="cartao vidro revela">
-          <span class="etiqueta pronto">Disponível</span>
+      <p class="rotulo">Recursos</p>
+      <div>
+        <h2>O que a plataforma reúne</h2>
+        <article class="recurso">
           <h3>Pessoas e acessos</h3>
           <p>Cadastro de colaboradores com matrícula, setor, vínculo e situação, e contas da equipe de RH com perfis de permissão.</p>
+          <span class="etiqueta">Disponível</span>
         </article>
-        <article class="cartao vidro revela">
-          <span class="etiqueta">Em breve</span>
-          <h3>Armazenamento inteligente</h3>
-          <p>Integração com OneDrive para renomear, datar e separar documentos pessoais, profissionais e de dependentes.</p>
+        <article class="recurso">
+          <h3>Documentos</h3>
+          <p>Renomeia, data e separa documentos pessoais, profissionais e de dependentes. Conexão direta com o OneDrive em breve.</p>
+          <span class="etiqueta">Disponível</span>
         </article>
-        <article class="cartao vidro revela">
-          <span class="etiqueta">Em breve</span>
-          <h3>Indicadores visuais</h3>
+        <article class="recurso">
+          <h3>Indicadores</h3>
           <p>Faltas, atestados, afastamentos, desligamentos e horas extras por setor, em gráficos prontos para relatório.</p>
+          <span class="etiqueta">Disponível</span>
         </article>
-        <article class="cartao vidro revela">
-          <span class="etiqueta">Em breve</span>
-          <h3>Prazos e vencimentos</h3>
+        <article class="recurso">
+          <h3>Prazos</h3>
           <p>Lembretes de salários, boletos, EPIs e férias, antes que o atraso vire custo.</p>
+          <span class="etiqueta">Disponível</span>
         </article>
-        <article class="cartao vidro revela">
-          <span class="etiqueta">No horizonte</span>
-          <h3>Assistente da empresa</h3>
-          <p>Um chatbot que conhece as informações da empresa e responde o que o RH precisa encontrar.</p>
+        <article class="recurso">
+          <h3>Assistente</h3>
+          <p>Consulta os cadastros e responde o que o RH precisa encontrar.</p>
+          <span class="etiqueta">Primeira versão</span>
         </article>
       </div>
     </section>
 
-    <section class="bloco" id="comecar">
-      <h2>Como funciona</h2>
-      <p>Três passos para colocar a equipe dentro.</p>
-      <ol class="grade passos">
-        <li class="vidro revela"><h3>Crie os acessos</h3><p class="suave">O administrador cadastra quem do RH vai usar o sistema.</p></li>
-        <li class="vidro revela"><h3>Cadastre as pessoas</h3><p class="suave">Registre colaboradores próprios, terceirizados e estagiários.</p></li>
-        <li class="vidro revela"><h3>Acompanhe</h3><p class="suave">Veja a situação do quadro por status e por setor.</p></li>
+    <section class="como bloco-cor" id="comecar">
+      <p class="rotulo">Como funciona</p>
+      <h2>Três passos</h2>
+      <ol class="passos">
+        <li><h3>Crie os acessos</h3><p class="suave">O administrador cadastra quem do RH vai usar o sistema.</p></li>
+        <li><h3>Cadastre as pessoas</h3><p class="suave">Registre colaboradores próprios, terceirizados e estagiários.</p></li>
+        <li><h3>Acompanhe</h3><p class="suave">Veja a situação do quadro por status e por setor.</p></li>
       </ol>
     </section>
 
-    <section class="chamada vidro revela">
-      <h2>Pronto para organizar o RH?</h2>
+    <section class="chamada">
+      <h2>Vamos organizar o RH?</h2>
       <p>Entre com a conta criada pelo administrador da sua empresa.</p>
-      <a class="botao" href="/login">Entrar</a>
+      <a class="botao seta" href="/login">Entrar</a>
     </section>
   </main>
 
-  <footer class="container">RH System · projeto gratuito em desenvolvimento</footer>
+  <footer>
+    <strong>RH System</strong>
+    <span>Projeto gratuito em desenvolvimento</span>
+  </footer>
 
   <script src="/vendor/gsap/gsap.min.js"></script>
-  <script src="/vendor/gsap/ScrollTrigger.min.js"></script>
   <script src="/js/landing.js"></script>
 </body>
 </html>

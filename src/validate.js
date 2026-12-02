@@ -25,7 +25,7 @@ function validar(corpo, regras) {
 
   for (const [campo, r] of Object.entries(regras)) {
     let v = corpo?.[campo];
-    if (v !== undefined && v !== null && typeof v !== 'string' && r.tipo !== 'booleano') {
+    if (v !== undefined && v !== null && typeof v !== 'string' && !['booleano', 'inteiro'].includes(r.tipo)) {
       erros[campo] = 'Valor inválido.';
       continue;
     }
@@ -39,6 +39,8 @@ function validar(corpo, regras) {
 
     if (r.tipo === 'booleano') {
       if (typeof v !== 'boolean') erros[campo] = 'Valor inválido.';
+    } else if (r.tipo === 'inteiro') {
+      if (!Number.isInteger(v) || v < 0 || v > 1000) erros[campo] = 'Número inválido.';
     } else if (r.tipo === 'email') {
       v = v.toLowerCase();
       if (!EMAIL.test(v) || v.length > 160) erros[campo] = 'E-mail inválido.';

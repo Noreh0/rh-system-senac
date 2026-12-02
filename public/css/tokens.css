@@ -1,30 +1,35 @@
-/* Design system: mocha, âmbar queimado e dourado champanhe, em vidro */
+/* Design system: branco e vermelho como base, verde como apoio.
+   Títulos condensados em maiúsculas, blocos de cor arredondados e botões em pílula. */
 :root {
-  --mocha-900: #1f1511;
-  --mocha-800: #2e1f18;
-  --mocha-500: #7a5646;
-  --ambar-600: #a4521a;
-  --ambar-500: #c26a22;
-  --ambar-300: #e8a15c;
-  --champanhe-100: #f8efdd;
-  --champanhe-300: #ead3a7;
-  --champanhe-500: #cfae74;
+  --vermelho: #911218;
+  --vermelho-escuro: #6f0d12;
+  --vermelho-claro: #f9eded;
+  --verde: #205a28;
+  --verde-claro: #e9f2ea;
+  --branco: #ffffff;
+  --preto: #171212;
 
-  --texto: var(--champanhe-100);
-  --texto-suave: #cbb9a2;
-  --perigo: #ff9c8a;
-  --sucesso: #b9d99a;
+  --fundo: var(--branco);
+  --fundo-suave: #f8f3f2;
+  --texto: var(--preto);
+  --texto-suave: #625858;
+  --linha: #ebe2e1;
+  --linha-forte: #c3b6b5;
 
-  --vidro: rgba(255, 238, 214, 0.065);
-  --vidro-forte: rgba(46, 31, 24, 0.88);
-  --vidro-borda: rgba(234, 211, 167, 0.18);
-  --desfoque: blur(18px) saturate(140%);
-  --sombra: 0 18px 50px rgba(0, 0, 0, 0.38);
+  --perigo: var(--vermelho);
+  --sucesso: var(--verde);
+  --atencao: #855400; /* só para prazos próximos, para não se confundir com o atrasado */
 
-  --raio-s: 10px;
-  --raio-m: 18px;
-  --raio-l: 28px;
+  /* Séries de gráfico, validadas sobre branco (daltonismo e contraste) */
+  --serie-1: #a3161d;
+  --serie-2: #3f9a5c;
+  --serie-outro: #8f6fb0;
 
-  --fonte-titulo: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --raio: 12px;
+  --raio-g: 24px;
+  --pilula: 999px;
+
+  /* Fontes do próprio computador: nada é carregado de fora */
+  --fonte-titulo: Bahnschrift, 'DIN Condensed', Oswald, 'Arial Narrow', sans-serif;
   --fonte-texto: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
 }

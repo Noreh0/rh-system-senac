@@ -1,6 +1,8 @@
 // CRUD dos colaboradores. Qualquer pessoa do RH logada.
 const express = require('express');
 const db = require('../db');
+const analise = require('../documentos/analise');
+const arquivos = require('../documentos/armazenamento');
 const { validar, idDaRota, ErroHttp } = require('../validate');
 const { exigirLogin } = require('../auth');
 
@@ -20,13 +22,16 @@ const REGRAS = {
   data_admissao: { tipo: 'data', obrigatorio: true },
   status: { opcoes: STATUS, obrigatorio: true },
   data_desligamento: { tipo: 'data' },
+  motivo_desligamento: { opcoes: ['demissao', 'pedido', 'outro'] },
 };
 const COLUNAS = Object.keys(REGRAS);
 
 function lerCorpo(req) {
   const d = validar(req.body, REGRAS);
-  if (d.status !== 'desligado') d.data_desligamento = null;
-  else if (!d.data_desligamento) {
+  if (d.status !== 'desligado') {
+    d.data_desligamento = null;
+    d.motivo_desligamento = null;
+  } else if (!d.data_desligamento) {
     throw new ErroHttp(422, 'Confira os campos destacados.', { data_desligamento: 'Informe a data do desligamento.' });
   } else if (d.data_desligamento < d.data_admissao) {
     throw new ErroHttp(422, 'Confira os campos destacados.', { data_desligamento: 'Anterior à admissão.' });
@@ -90,7 +95,12 @@ router.post('/', async (req, res) => {
       lerCorpo(req),
     )
     .catch(traduzirDuplicado);
-  res.status(201).json(await buscar(r.insertId));
+  const criado = await buscar(r.insertId);
+  // A pasta da pessoa nasce com o cadastro; se a pasta de documentos estiver indisponível, o cadastro vale mesmo assim
+  await arquivos.criarPastas(analise.pastasDaPessoa(criado)).catch((erro) => {
+    console.warn(`Não foi possível criar a pasta de ${criado.matricula}: ${erro.code ?? erro.message}`);
+  });
+  res.status(201).json(criado);
 });
 
 router.put('/:id', async (req, res) => {

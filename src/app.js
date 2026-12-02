@@ -23,14 +23,30 @@ app.use(cookieParser());
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   // Formulários de outros sites não conseguem enviar JSON sem passar pelo CORS (proteção CSRF)
-  if (['POST', 'PUT'].includes(req.method) && req.path !== '/auth/logout' && !req.is('application/json')) {
-    throw new ErroHttp(415, 'Envie os dados em JSON.');
+  // Os envios de arquivo usam tipos que também exigem CORS. Devolver/sair não têm corpo.
+  const semCorpo = req.path === '/auth/logout' || /^\/epis\/entregas\/\d+\/devolver$/.test(req.path);
+  const arquivo = {
+    '/compromissos/ler-boleto': 'application/pdf',
+    '/documentos': 'application/octet-stream',
+    '/documentos/analisar-novo': 'application/octet-stream',
+  };
+  const tipo = (req.method === 'POST' && arquivo[req.path]) || 'application/json';
+  if (['POST', 'PUT'].includes(req.method) && !semCorpo && !req.is(tipo)) {
+    throw new ErroHttp(415, 'Formato de envio não aceito.');
   }
   next();
 });
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/usuarios', require('./routes/usuarios'));
 app.use('/api/colaboradores', require('./routes/colaboradores'));
+app.use('/api/ferias', require('./routes/ferias'));
+app.use('/api/compromissos', require('./routes/compromissos'));
+app.use('/api/epis', require('./routes/epis'));
+app.use('/api/documentos', require('./routes/documentos'));
+const { ocorrencias, indicadores } = require('./routes/ocorrencias');
+app.use('/api/ocorrencias', ocorrencias);
+app.use('/api/indicadores', indicadores);
+app.use('/api/assistente', require('./routes/assistente'));
 app.use('/api', () => {
   throw new ErroHttp(404, 'Rota não encontrada.');
 });
