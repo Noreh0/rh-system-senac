@@ -119,3 +119,19 @@ início nem regras de convenção coletiva. Confirme com o DP antes de usar em p
 - Revisão de LGPD: atestados e CID são dados sensíveis de saúde
 - Registro de auditoria (quem alterou o quê) e backups
 - Não enviar dados reais para APIs de IA gratuitas
+
+## Publicar no Render
+
+1. O código precisa estar em um repositório Git **privado** (GitHub ou GitLab). O `.env` e a pasta `storage` já ficam de fora.
+2. **Banco:** o Render não tem MySQL gerenciado. Use um MySQL externo com conexão criptografada
+   (por exemplo Aiven ou TiDB Cloud; confira o plano gratuito vigente) e defina `DB_SSL=true`.
+3. **Web Service** (Node): Build `npm install`, Start `npm start`. Variáveis de ambiente:
+   `NODE_ENV=production`, `JWT_SECRET` (48+ caracteres aleatórios), `DB_HOST`, `DB_PORT`, `DB_USER`,
+   `DB_PASSWORD`, `DB_NAME`, `DB_SSL=true`, `DOCUMENTOS_DIR=/var/data/documentos` e, se quiser a IA, `GROQ_API_KEY`.
+   O Render define `PORT` sozinho.
+4. **Documentos:** o disco do Render é apagado a cada deploy e reinício. Para guardar arquivos é preciso um
+   **Disk** (plano pago) montado em `/var/data`. No plano gratuito os documentos somem.
+5. **Criar as tabelas e o administrador** uma vez, do seu computador, apontando para o banco da nuvem
+   (as senhas ficam só no terminal, nunca no git):
+   `DB_HOST=... DB_USER=... DB_PASSWORD=... DB_NAME=... DB_SSL=true ADMIN_EMAIL=... ADMIN_SENHA=... npm run db:init`
+6. Com dados reais de funcionários, trate como dados pessoais (LGPD): repositório privado, senhas fortes e acesso só da equipe de RH.

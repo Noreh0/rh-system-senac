@@ -8,6 +8,10 @@ const { ErroHttp } = require('./validate');
 const app = express();
 const publico = path.join(__dirname, '..', 'public');
 
+// Em produção há um proxy na frente (Render): sem isto, todos os acessos pareceriam vir do mesmo IP
+// e o limite de tentativas de login bloquearia todo mundo de uma vez.
+if (config.producao) app.set('trust proxy', 1);
+
 app.use(
   helmet({
     // HTTPS forçado só em produção; em desenvolvimento rodamos em http://localhost
